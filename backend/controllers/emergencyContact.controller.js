@@ -56,17 +56,14 @@ export const getEmergencyContacts = async(req,res,next) =>{
     }
 }
 
-export const deleteContact = async(req,res,next) =>{
-    const {userId, contactId} = req.params;
+// 
+export const deleteContact = async (req, res, next) => {
+    const { contactId } = req.params;
+    const userId = req.user.id; // 🧠 Take userId directly from the token
 
-    if(userId != req.user.id ){
-        return next(errorHandler(403, 'You are not allowed to delete this post'));
-    }
-
-    try{
+    try {
         const user = await User.findById(userId);
-        // const contacts =user.emergencyContacts;
-        // const foundContact=contacts.find(user => user.id === userIdToFind);
+
         user.emergencyContacts = user.emergencyContacts.filter(
             contact => contact.id !== contactId
         );
@@ -75,7 +72,7 @@ export const deleteContact = async(req,res,next) =>{
 
         return res.status(200).json(user);
     }
-    catch(err){
+    catch (err) {
         next(err);
     }
 }

@@ -18,7 +18,7 @@ export const mail = async (username, contact, locationUrl) => {
         theme: 'default',
         product: {
             name: 'Women Safety App',
-            link: 'https://yourwebsite.com',
+            link: 'http://localhost:5000',
         },
     });
 

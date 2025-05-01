@@ -6,6 +6,8 @@ const router = express.Router();
 
 router.post("/add-contact", verifyToken,addEmergencyContact);
 router.get("/get-contacts", verifyToken,getEmergencyContacts);
-router.delete("/delete-contact/:contactId/:userId", verifyToken, deleteContact);
+// router.delete("/delete-contact/:contactId/:userId", verifyToken, deleteContact);
+
+router.delete("/delete-contact/:contactId", verifyToken, deleteContact);
 
 export default router;

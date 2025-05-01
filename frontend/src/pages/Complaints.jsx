@@ -100,9 +100,16 @@ const Complaints = () => {
               <div className="flex flex-col space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xl font-semibold text-blue-600">Complaint ID: {complaint._id}</h3>
-                  <span className={`text-xs font-semibold py-1 px-3 rounded-full ${complaint.status === 'Resolved' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
-                    {complaint.status}
-                  </span>
+                  <span
+  className={`text-xs font-semibold py-1 px-3 rounded-full ${
+    complaint.status === 'Resolved'
+      ? 'bg-green-100 text-green-600'
+      : 'bg-yellow-100 text-yellow-600'
+  }`}
+>
+  {complaint.status}
+</span>
+
                 </div>
 
                 <div className="flex items-center space-x-2 text-gray-600">

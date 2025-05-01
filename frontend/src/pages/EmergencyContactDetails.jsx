@@ -37,8 +37,12 @@ const EmergencyContactDetails = () => {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/contact/delete-contact/${id}/${currentUser._id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/api/contact/delete-contact/${id}`, {
+        method: 'DELETE',
+        credentials: 'include', // ✅ Required to send JWT
+      });
       const data = await res.json();
+      
       if (res.status === 200) {
         toast.success('Contact deleted successfully');
         setContacts((prevContacts) => prevContacts.filter((contact) => contact.id !== id));
@@ -50,7 +54,7 @@ const EmergencyContactDetails = () => {
       toast.error(err.message || 'Failed to delete emergency contact');
     }
   };
-
+  
   if (loading) return <p className="text-center text-xl">Loading contacts...</p>;
 
   return (
