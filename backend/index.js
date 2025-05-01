@@ -10,7 +10,7 @@ import complaintRoutes from './routes/complaint.route.js';
 
 dotenv.config()
 
-mongoose.connect("mongodb://127.0.0.1:27017/")
+mongoose.connect(process.env.MONGO)
 .then(()=>console.log("mongoDB connected"))
 .catch((err)=>console.log(err))
 
