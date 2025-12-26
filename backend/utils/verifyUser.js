@@ -6,7 +6,7 @@ export const verifyToken = async(req,res,next)=>{
     console.log(token);
     if(!token){
         next(errorHandler(401, "Unauthorized: No token found"));
-    }
+    } 
     
     jwt.verify(token, process.env.JWT_SECRET_KEY, (err, user)=>{
         if (err) {

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { PencilIcon, SaveIcon, XIcon } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateCurrentUser } from '../redux/user/userSlice';
-import { FaUserCircle, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa'; // Added icons for consistency
+import { FaUserCircle, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
 import Header from '../components/shared/Header';
 import { toast } from 'react-toastify';
 import { API_URL } from '../utils/utils';
@@ -28,41 +28,36 @@ const UserProfile = () => {
   };
 
   const handleSave = async () => {
-    try{
+    try {
       setIsEditing(false);
       updateDetails();
-    } 
-    catch(err){
+    } catch (err) {
       toast.error(err.message);
       console.error('Error updating profile:', err);
     }
   };
 
-  const updateDetails = async()=>{
-    try{
-      const res = await fetch(`${API_URL}/api/auth/update-user`,{
-        credentials:'include',
-        method:"PUT",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editedData),
-      })
+  const updateDetails = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/auth/update-user`, {
+        credentials: 'include',
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editedData),
+      });
 
       const data = await res.json();
 
-      if(res.status===200){
+      if (res.status === 200) {
         dispatch(updateCurrentUser(editedData));
-        toast.success("User details Updated");
-      }
-      else{
-        // console.log(data);
+        toast.success('User details Updated');
+      } else {
         toast.error(data.message);
       }
-    }
-    catch(err){
-      console.log(data);
+    } catch (err) {
       toast.error(err.message);
     }
-  }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -74,20 +69,19 @@ const UserProfile = () => {
 
   return (
     <>
-      <Header/>
+      <Header />
       <div className="min-h-screen bg-gradient-to-r from-blue-50 to-blue-100">
-        {/* User Profile Header */}
         <div className="flex justify-center py-10">
           <Card className="w-full max-w-xl p-6 shadow-lg rounded-lg bg-white">
             <CardHeader className="text-center mb-4">
-              <CardTitle className="text-3xl font-bold text-blue-600">User Profile</CardTitle>
+              <CardTitle className="text-3xl font-bold text-[#115E59]">User Profile</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
                 {/* Username */}
                 <div>
-                  <Label htmlFor="username" className="flex items-center text-sm font-semibold text-gray-700">
-                    <FaUserCircle className="w-5 h-5 text-blue-500 mr-1" />
+                  <Label htmlFor="username" className="flex items-center text-sm font-semibold text-[#115E59]">
+                    <FaUserCircle className="w-5 h-5 text-[#115E59] mr-1" />
                     Username
                   </Label>
                   {isEditing ? (
@@ -105,8 +99,8 @@ const UserProfile = () => {
 
                 {/* Full Name */}
                 <div>
-                  <Label htmlFor="name" className="flex items-center text-sm font-semibold text-gray-700">
-                    <FaUserCircle className="w-5 h-5 text-blue-500 mr-1" />
+                  <Label htmlFor="name" className="flex items-center text-sm font-semibold text-[#115E59]">
+                    <FaUserCircle className="w-5 h-5 text-[#115E59] mr-1" />
                     Full Name
                   </Label>
                   {isEditing ? (
@@ -124,8 +118,8 @@ const UserProfile = () => {
 
                 {/* Email */}
                 <div>
-                  <Label htmlFor="email" className="flex items-center text-sm font-semibold text-gray-700">
-                    <FaEnvelope className="w-5 h-5 text-blue-500 mr-1" />
+                  <Label htmlFor="email" className="flex items-center text-sm font-semibold text-[#115E59]">
+                    <FaEnvelope className="w-5 h-5 text-[#115E59] mr-1" />
                     Email
                   </Label>
                   {isEditing ? (
@@ -144,8 +138,8 @@ const UserProfile = () => {
 
                 {/* Phone */}
                 <div>
-                  <Label htmlFor="phoneNo" className="flex items-center text-sm font-semibold text-gray-700">
-                    <FaPhone className="w-5 h-5 text-blue-500 mr-1" />
+                  <Label htmlFor="phoneNo" className="flex items-center text-sm font-semibold text-[#115E59]">
+                    <FaPhone className="w-5 h-5 text-[#115E59] mr-1" />
                     Phone Number
                   </Label>
                   {isEditing ? (
@@ -165,8 +159,8 @@ const UserProfile = () => {
 
                 {/* Address */}
                 <div>
-                  <Label htmlFor="address" className="flex items-center text-sm font-semibold text-gray-700">
-                    <FaMapMarkerAlt className="w-5 h-5 text-blue-500 mr-1" />
+                  <Label htmlFor="address" className="flex items-center text-sm font-semibold text-[#115E59]">
+                    <FaMapMarkerAlt className="w-5 h-5 text-[#115E59] mr-1" />
                     Address
                   </Label>
                   {isEditing ? (
@@ -182,20 +176,20 @@ const UserProfile = () => {
                   )}
                 </div>
 
-                {/* Edit/Save/Cancel Buttons */}
+                {/* Buttons */}
                 <div className="flex justify-center space-x-4">
                   {!isEditing ? (
-                    <Button onClick={handleEdit} variant="outline" className="flex items-center gap-2">
+                    <Button onClick={handleEdit} variant="outline" className="flex items-center gap-2 text-[#115E59] border-[#115E59] hover:bg-[#115E59]/10">
                       <PencilIcon className="h-4 w-4" />
                       Edit Profile
                     </Button>
                   ) : (
                     <>
-                      <Button onClick={handleSave} variant="default" className="flex items-center gap-2">
+                      <Button onClick={handleSave} variant="default" className="flex items-center gap-2 bg-[#115E59] hover:bg-[#0f4e4b]">
                         <SaveIcon className="h-4 w-4" />
                         Save
                       </Button>
-                      <Button onClick={handleCancel} variant="outline" className="flex items-center gap-2">
+                      <Button onClick={handleCancel} variant="outline" className="flex items-center gap-2 text-[#115E59] border-[#115E59] hover:bg-[#115E59]/10">
                         <XIcon className="h-4 w-4" />
                         Cancel
                       </Button>

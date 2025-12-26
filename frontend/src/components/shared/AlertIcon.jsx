@@ -4,7 +4,6 @@ import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { API_URL } from '../../utils/utils';
-
 const AlertIcon = () => {
   const {currentUser} = useSelector((state)=>state.user);
   const location = useLocation();

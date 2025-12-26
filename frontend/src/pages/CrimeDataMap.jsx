@@ -13,11 +13,9 @@ const CrimeDataMap = () => {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
       });
-      
-      if (!res.ok) {
-        throw new Error(`HTTP error! Status: ${res.status}`);
-      }
-      
+
+      if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+
       const data = await res.json();
       console.log('Fetched crime data:', data);
       return data;
@@ -32,7 +30,7 @@ const CrimeDataMap = () => {
       'Assault': '#FF0000',
       'Theft': '#FFA500',
       'Robbery': '#800080',
-      'default': '#FF0000'
+      'default': '#999999'
     };
     return colors[crimeType] || colors.default;
   };
@@ -44,12 +42,12 @@ const CrimeDataMap = () => {
       );
       const data = await response.json();
       if (data.features && data.features.length > 0) {
-        const properties = data.features[0].properties;
+        const props = data.features[0].properties;
         return {
-          city: properties.city || properties.town || properties.village || 'Unknown City',
-          district: properties.district || properties.suburb || '',
-          state: properties.state || '',
-          country: properties.country || ''
+          city: props.city || props.town || props.village || 'Unknown City',
+          district: props.district || props.suburb || '',
+          state: props.state || '',
+          country: props.country || ''
         };
       }
       return null;
@@ -60,11 +58,12 @@ const CrimeDataMap = () => {
   };
 
   const createCustomMarker = (crime) => {
+    const crimeType = crime['Crime Type'] || crime.crimeType || 'default';
     const markerElement = document.createElement('div');
     markerElement.className = 'custom-marker';
     markerElement.innerHTML = `
       <div class="marker-icon" style="
-        background-color: ${getMarkerColor(crime['Crime Type'])};
+        background-color: ${getMarkerColor(crimeType)};
         width: 25px;
         height: 25px;
         border-radius: 50%;
@@ -109,10 +108,11 @@ const CrimeDataMap = () => {
   };
 
   const createPopupContent = (crime, location) => {
+    const crimeType = crime['Crime Type'] || crime.crimeType || 'default';
     return `
       <div style="padding: 10px; max-width: 200px;">
-        <h3 style="margin: 0 0 10px 0; color: ${getMarkerColor(crime['Crime Type'])};">
-          ${crime['Crime Type']}
+        <h3 style="margin: 0 0 10px 0; color: ${getMarkerColor(crimeType)};">
+          ${crimeType}
         </h3>
         <p style="margin: 5px 0;"><strong>Location:</strong> ${location.district ? `${location.district}, ` : ''}${location.city}</p>
         <p style="margin: 5px 0;"><strong>Date:</strong> ${crime['Reported Date']}</p>
@@ -121,7 +121,6 @@ const CrimeDataMap = () => {
     `;
   };
 
-  // First useEffect to load dependencies and initialize map
   useEffect(() => {
     const loadDependencies = () => {
       Promise.all([
@@ -158,7 +157,6 @@ const CrimeDataMap = () => {
           mapInstance.addControl(new window.maplibregl.NavigationControl());
           setMap(mapInstance);
 
-          // Fetch initial crime data
           const initialData = await getCrimeData();
           setCrimeData(initialData);
         } catch (error) {
@@ -179,12 +177,10 @@ const CrimeDataMap = () => {
     };
   }, []);
 
-  // Second useEffect to handle markers when map and data are ready
   useEffect(() => {
     if (!map || !crimeData || crimeData.length === 0) return;
 
     const markers = new Set();
-    
     const supercluster = new window.Supercluster({
       radius: 40,
       maxZoom: 16
@@ -192,7 +188,7 @@ const CrimeDataMap = () => {
 
     const points = crimeData.map((crime, index) => ({
       type: 'Feature',
-      properties: { 
+      properties: {
         id: index,
         crimeType: crime['Crime Type'],
         ...crime
@@ -211,7 +207,7 @@ const CrimeDataMap = () => {
 
       const bounds = map.getBounds();
       const zoom = Math.floor(map.getZoom());
-      
+
       const clusters = supercluster.getClusters(
         [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
         zoom
@@ -236,7 +232,7 @@ const CrimeDataMap = () => {
         } else {
           const crime = crimeData[cluster.properties.id];
           const markerElement = createCustomMarker(crime);
-          
+
           const location = await fetchLocationName(
             parseFloat(crime.Latitude),
             parseFloat(crime.Longitude)
@@ -267,17 +263,13 @@ const CrimeDataMap = () => {
     };
   }, [map, crimeData]);
 
-  
   return (
     <Card className="w-screen h-screen border-none rounded-none">
       <CardHeader className="absolute top-4 left-4 z-10 bg-white rounded-lg shadow-md">
         <CardTitle>Crime Data Map</CardTitle>
       </CardHeader>
       <CardContent className="p-0 w-full h-full">
-        <div 
-          ref={mapRef} 
-          className="w-full h-full"
-        />
+        <div ref={mapRef} className="w-full h-full" />
       </CardContent>
     </Card>
   );

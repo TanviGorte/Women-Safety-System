@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Label } from '../components/ui/label';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { FaUserCircle, FaEnvelope, FaPhone, FaMapMarkerAlt, FaRegFileAlt, FaSignOutAlt } from 'react-icons/fa';
+import { FaUserCircle, FaEnvelope, FaPhone, FaMapMarkerAlt, FaRegFileAlt } from 'react-icons/fa';
 import Header from '../components/shared/Header';
 import { API_URL } from '../utils/utils';
 
@@ -20,11 +20,7 @@ const ComplaintRegister = () => {
   });
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
@@ -36,83 +32,81 @@ const ComplaintRegister = () => {
 
     try {
       setLoading(true);
-
       const res = await fetch(`${API_URL}/api/complaint/register-complaint`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
-        credentials:'include',
+        credentials: 'include',
       });
-
       const data = await res.json();
 
       if (res.status === 201) {
-        setLoading(false);
+        toast.success("Complaint registered successfully");
         setError(null);
-        toast.success("Complaint registered Successfully");
       } else {
-        setLoading(false);
         setError(data.message);
         toast.error(data.message);
       }
     } catch (err) {
-      setLoading(false);
       setError(err.message);
       toast.error(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-blue-50 to-blue-100">
-      <Header/>
+    <div className="min-h-screen bg-white">
+      <Header />
 
-      {/* Complaint Register Form */}
       <div className="flex justify-center py-10">
         <Card className="w-full max-w-xl p-6 shadow-lg rounded-lg bg-white">
           <CardHeader className="text-center mb-4">
-            <CardTitle className="text-3xl font-bold text-blue-600">Register Complaint</CardTitle>
+            <CardTitle className="text-3xl font-bold text-teal-600">
+              Register Complaint
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Name */}
               <Label htmlFor="name" className="block text-sm font-semibold text-gray-700 flex items-center">
-                <FaUserCircle className="w-5 h-5 text-blue-500 mr-1" />
+                <FaUserCircle className="w-5 h-5 text-teal-500 mr-1" />
                 Name
               </Label>
               <Input
                 type="text"
                 value={currentUser.name}
-                className="w-full bg-blue-50"
+                className="w-full bg-teal-50"
                 disabled
               />
 
               {/* Email */}
               <Label htmlFor="email" className="block text-sm font-semibold text-gray-700 flex items-center">
-                <FaEnvelope className="w-5 h-5 text-blue-500 mr-1" />
+                <FaEnvelope className="w-5 h-5 text-teal-500 mr-1" />
                 Email
               </Label>
               <Input
                 type="email"
                 value={currentUser.email}
-                className="w-full bg-blue-50"
+                className="w-full bg-teal-50"
                 disabled
               />
 
               {/* Phone */}
               <Label htmlFor="phone" className="block text-sm font-semibold text-gray-700 flex items-center">
-                <FaPhone className="w-5 h-5 text-blue-500 mr-1" />
+                <FaPhone className="w-5 h-5 text-teal-500 mr-1" />
                 Phone No.
               </Label>
               <Input
                 type="number"
                 value={currentUser.phoneNo}
-                className="w-full bg-blue-50"
+                className="w-full bg-teal-50"
                 disabled
               />
 
               {/* Description */}
               <Label htmlFor="description" className="block text-sm font-semibold text-gray-700 flex items-center">
-                <FaRegFileAlt className="w-5 h-5 text-blue-500 mr-1" />
+                <FaRegFileAlt className="w-5 h-5 text-teal-500 mr-1" />
                 Description
               </Label>
               <textarea
@@ -120,14 +114,14 @@ const ComplaintRegister = () => {
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                className="w-full h-20 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                className="w-full h-20 p-2 border border-teal-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-300"
                 placeholder="Describe your complaint"
                 required
               />
 
               {/* Location */}
               <Label htmlFor="location" className="block text-sm font-semibold text-gray-700 flex items-center">
-                <FaMapMarkerAlt className="w-5 h-5 text-blue-500 mr-1" />
+                <FaMapMarkerAlt className="w-5 h-5 text-teal-500 mr-1" />
                 Location
               </Label>
               <Input
@@ -136,14 +130,17 @@ const ComplaintRegister = () => {
                 name="location"
                 value={formData.location}
                 onChange={handleChange}
-                className="w-full bg-blue-50 p-2 border border-gray-300 rounded-lg"
+                className="w-full bg-teal-50 p-2 border border-teal-300 rounded-lg"
                 placeholder="Enter location"
                 required
               />
 
               {/* Submit Button */}
-              <Button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
-                Submit Complaint
+              <Button
+                type="submit"
+                className="w-full bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 transition-all"
+              >
+                {loading ? 'Submitting...' : 'Submit Complaint'}
               </Button>
             </form>
           </CardContent>

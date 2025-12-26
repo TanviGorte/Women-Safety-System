@@ -1,155 +1,127 @@
-import User from "../models/user.model.js";
-import { errorHandler } from "../utils/error.js";
-import { mail } from "../utils/mail.js";
-import createMessage, { createCall } from "../utils/sms.js";
-import fetch from 'node-fetch';
+// controllers/features.controller.js
+import axios from 'axios';
+import User from '../models/user.model.js';
+import { errorHandler } from '../utils/error.js';
+import { mail } from '../utils/mail.js';
+import createMessage, { createCall } from '../utils/sms.js';
 
-export const getNews = async(req,res,next)=>{
+export const getNews = async (req, res) => {
+  const NEWS_API_KEY = process.env.NEWS_API_KEY;
+  try {
+    const response = await axios.get('https://newsapi.org/v2/everything', {
+      params: {
+        q: 'women safety',
+        sortBy: 'publishedAt',
+        pageSize: 10,
+        apiKey: NEWS_API_KEY,
+      },
+    });
 
-    const topics = [
-        'crime against women in India',
-        'domestic violence',
-        'women empowerment',
-        'self-defense for women',
-        'women rights in India'
-    ];
-    const query = topics[Math.floor(Math.random() * topics.length)];
-    const sortBy = 'date'
-    const url = `https://google-news13.p.rapidapi.com/search?keyword=${encodeURIComponent(query)}&lr=en-US&sort_by=${sortBy}`;
-    const options = {
-        method: 'GET',
-        headers: {
-            'x-rapidapi-key': process.env.RAPID_API_KEY,
-            'x-rapidapi-host': 'google-news13.p.rapidapi.com'
-        }
-    };
+    const articles = response.data.articles.map((article) => ({
+      title: article.title,
+      snippet: article.description,
+      publisher: article.source.name,
+      newsUrl: article.url,
+      images: {
+        thumbnailProxied: article.urlToImage || '',
+      },
+      timestamp: new Date(article.publishedAt).getTime(),
+    }));
 
-    try{
-        const response = await fetch(url, options);
-        const result = await response.json();
-        console.log(result);
-        res.status(200).json(result);
-    }
-    catch(err) {
-        next(err);
-    }
-}
+    res.status(200).json({ items: articles });
+  } catch (err) {
+    console.error('Error fetching news:', err.message);
+    res.status(500).json({ message: 'Failed to fetch news articles' });
+  }
+};
 
-export const sendAlert = async (req,res,next) =>{
-    const userId = req.user.id;
-    const {lon, lat} = req.body;
+export const sendAlert = async (req, res, next) => {
+  const userId = req.user.id;
+  const { lon, lat } = req.body;
 
-    try{
-        const user = await User.findById(userId);
-        const contacts = user.emergencyContacts;
+  try {
+    const user = await User.findById(userId);
+    if (!user) return next(errorHandler(401, 'Unauthorized'));
 
-        if(!user){
-            return next(errorHandler(401 , "Unauthorized: You do not have access"));
-        }
-        console.log(lon, lat);
-        const locationUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
-        console.log(locationUrl);
+    const locationUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+    await createMessage(locationUrl);
+    res.status(200).json('Message sent successfully');
+  } catch (err) {
+    console.error('sendAlert error:', err);
+    next(err);
+  }
+};
 
-        createMessage(locationUrl);
-        
-        res.status(200).json("Message sent successfully");
-    }
-    catch(err){
-        console.error(err);
-        next(err);
-    }
-}
+export const fakeCall = async (req, res, next) => {
+  const userId = req.user.id;
 
-export const fakeCall = async (req,res) => {
-    const userId = req.user.id;
+  try {
+    const user = await User.findById(userId);
+    if (!user) return next(errorHandler(401, 'Unauthorized'));
 
-    try{
-        const user = await User.findById(userId);
-        const contacts = user.emergencyContacts;
-
-        if(!user){
-            return next(errorHandler(401 , "Unauthorized: You do not have access"));
-        }
-
-        createCall();
-        
-        res.status(200).json("Call made successfully");
-    }
-    catch(err){
-        console.error(err);
-        next(err);
-    }
-}
+    await createCall();
+    res.status(200).json('Call made successfully');
+  } catch (err) {
+    console.error('fakeCall error:', err);
+    next(err);
+  }
+};
 
 export const getTutorials = async (req, res, next) => {
-    const keywords = [
-        "Women safety tutorials and techniques",
-        "Self-defense tutorials for women",
-        "Women's safety survival skills",
-        "Self-defense training",
-        "Safety techniques for women"
-    ];
+  const keywords = [
+    'Women safety tutorials and techniques',
+    'Self-defense tutorials for women',
+    'Women safety survival skills',
+    'Self-defense training',
+    'Safety techniques for women',
+  ];
 
-    const query = keywords[Math.floor(Math.random() * keywords.length)];
+  const query = keywords[Math.floor(Math.random() * keywords.length)];
+  const YT_API_KEY = process.env.YOUTUBE_API_KEY;
 
-    const orderOptions = ["date", "relevance", "viewCount", "rating"];
-    const order = orderOptions[Math.floor(Math.random() * orderOptions.length)];
-    
-    const url = `https://youtube-v31.p.rapidapi.com/search?q=${encodeURIComponent(query)}&part=snippet%2Cid&regionCode=US&maxResults=50&order=${order}`;
-    const options = {
-        method: 'GET',
-        headers: {
-            'x-rapidapi-key': process.env.RAPID_API_KEY,
-            'x-rapidapi-host': 'youtube-v31.p.rapidapi.com'
-        }
-    };
+  try {
+    const response = await axios.get(
+      'https://www.googleapis.com/youtube/v3/search',
+      {
+        params: {
+          part: 'snippet',
+          q: query,
+          type: 'video',
+          maxResults: 12,
+          key: YT_API_KEY,
+        },
+      }
+    );
 
-    try {
-        const response = await fetch(url, options);
-        const result = await response.json();
-        console.log(result);        
-
-        res.status(200).json({
-            videos: result.items,
-        });
-    } catch (err) {
-        next(err);
-    }
+    res.status(200).json({ videos: response.data.items });
+  } catch (err) {
+    console.error('YouTube API error:', err);
+    next(err);
+  }
 };
 
 export const sendMail = async (req, res, next) => {
-    const userId = req.user?.id;
-    const { lon, lat } = req.body;
+  const userId = req.user?.id;
+  const { lon, lat } = req.body;
 
-    if (!userId) {
-        return next(errorHandler(401, 'Unauthorized: You do not have access'));
-    }
+  if (!userId) return next(errorHandler(401, 'Unauthorized'));
+  if (!lon || !lat) return next(errorHandler(400, 'Coordinates required'));
 
-    if (!lon || !lat) {
-        return next(errorHandler(400, 'Longitude and Latitude are required.'));
-    }
+  try {
+    const user = await User.findById(userId);
+    if (!user) return next(errorHandler(401, 'Unauthorized'));
 
-    try {
-        const user = await User.findById(userId);
+    const contacts = user.emergencyContacts;
+    if (!contacts || contacts.length === 0)
+      return next(errorHandler(400, 'No emergency contacts found'));
 
-        if (!user) {
-            return next(errorHandler(401, 'Unauthorized: You do not have access'));
-        }
+    const locationUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+    const username = user.name;
 
-        const contacts = user.emergencyContacts;
-        if (!contacts || contacts.length === 0) {
-            return next(errorHandler(400, 'No emergency contacts found.'));
-        }
-
-        const locationUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
-        const username = user.name;
-
-        // Send Emails to All Contacts
-        await Promise.all(contacts.map((contact) => mail(username, contact, locationUrl)));
-
-        next();
-    } catch (err) {
-        console.error('Error in sendMail:', err);
-        return next(errorHandler(500, 'Internal Server Error'));
-    }
+    await Promise.all(contacts.map((c) => mail(username, c, locationUrl)));
+    res.status(200).json('Mail sent successfully');
+  } catch (err) {
+    console.error('sendMail error:', err);
+    next(errorHandler(500, 'Internal Server Error'));
+  }
 };

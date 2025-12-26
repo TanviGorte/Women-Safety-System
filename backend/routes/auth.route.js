@@ -9,4 +9,4 @@ router.post("/user-signin", userSignin);
 router.put("/update-user",verifyToken, updateDetails);
 router.get("/logout",logout);
 
-export default router
+export default router;

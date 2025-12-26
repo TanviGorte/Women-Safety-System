@@ -1,45 +1,30 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema(
-    {
-        username:{
-            type:String,
-            required:true,
-            unique:true,
-        },
-        name:{
-            type:String,
-            required:true,
-        },
-        email:{
-            type:String,
-            required:true,
-            unique:true,
-        },
-        password:{
-            type: String,
-            required: true,
-        },
-        phoneNo:{
-            type:String,
-            required:true,
-            match: [/^\d{10}$/, 'Phone number must be exactly 10 digits'],
-            minlength: 10,
-            maxlength: 10,
-        },
-        address: {
-            type: String,
-            required:true,
-            default: 'Point',
-        },
-        isAdmin:{
-            type: Boolean,
-            default: false,
-        },
-        emergencyContacts: [],
+// Define a sub-schema for emergency contacts
+const EmergencyContactSchema = new mongoose.Schema({
+  id: { type: String, required: true },
+  name: { type: String, required: true },
+  phoneNo: { type: String, required: true },
+  email: { type: String, required: true },
+  relationship: { type: String, required: true }
+}, { _id: false }); // Disable _id for subdocuments to avoid clutter
 
-    }, { timestamps: true })
+// Main user schema
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true },
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  phoneNo: { type: String, required: true },
+  address: { type: String, required: true },
 
-const User = mongoose.model('User', userSchema);
+  // ✅ Add this field to store relatives' contacts
+  emergencyContacts: {
+    type: [EmergencyContactSchema],
+    default: []
+  }
+});
+
+const User = mongoose.model("User", userSchema);
 
 export default User;

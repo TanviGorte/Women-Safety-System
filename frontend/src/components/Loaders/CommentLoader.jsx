@@ -1,20 +1,19 @@
 import { Comment } from "react-loader-spinner";
+import React from 'react';
 
-import React from 'react'
-
-const CommentLoader = () => {
+const CommentLoader = ({ size = 80, color = "#fff", backgroundColor = "#466ab4" }) => {
   return (
     <Comment
-            visible={true}
-            height="80"
-            width="80"
-            ariaLabel="comment-loading"
-            wrapperStyle={{}}
-            wrapperClass="comment-wrapper"
-            color="#fff"
-            backgroundColor="#466ab4"
+      visible={true}
+      height={size}
+      width={size}
+      ariaLabel="comment-loading"
+      wrapperStyle={{}}
+      wrapperClass="comment-wrapper"
+      color={color}
+      backgroundColor={backgroundColor}
     />
-  )
-}
+  );
+};
 
-export default CommentLoader
+export default CommentLoader;

@@ -14,9 +14,8 @@ const Header = () => {
 
   const logout = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/auth/logout`,{
-        credentials:'include',
-
+      const res = await fetch(`${API_URL}/api/auth/logout`, {
+        credentials: 'include',
       });
       const data = await res.json();
 
@@ -32,29 +31,29 @@ const Header = () => {
   };
 
   return (
-    <header className="flex flex-col sm:flex-row items-center justify-between p-4 bg-blue-600 text-white shadow-md">
+    <header className="flex flex-col sm:flex-row items-center justify-between p-4 bg-[#115E59] text-white shadow-md">
       <div className="flex items-center space-x-2 mb-4 sm:mb-0">
-        <FaUserCircle className="w-10 h-10" />
+        <FaUserCircle className="w-10 h-10 text-white" />
         <span className="text-lg font-semibold truncate">Welcome, {currentUser?.name}</span>
       </div>
       <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
         <Button
           onClick={() => navigate('/dashboard')}
-          className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg w-full sm:w-auto"
+          className="bg-[#115E59] hover:bg-[hsl(176,39%,38%)] text-white px-4 py-2 rounded-lg w-full sm:w-auto"
         >
           <FaHome className="w-5 h-5 inline-block mr-2" />
           Dashboard
         </Button>
         <Button
           onClick={() => navigate('/profile')}
-          className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg w-full sm:w-auto"
+          className="bg-[#115E59] hover:bg-[#0f4f4b] text-white px-4 py-2 rounded-lg w-full sm:w-auto"
         >
           <FaUser className="w-5 h-5 inline-block mr-2" />
           Profile
         </Button>
         <Button
           onClick={() => logout()}
-          className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg w-full sm:w-auto"
+          className="bg-[#115E59] hover:bg-[#0f4f4b] text-white px-4 py-2 rounded-lg w-full sm:w-auto"
         >
           <FaSignOutAlt className="w-5 h-5 inline-block mr-2" />
           Logout
